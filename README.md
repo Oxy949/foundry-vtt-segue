@@ -1,4 +1,4 @@
-# 🎬 Segue
+# 🎬 Segue - API fork
 
 [![Foundry VTT](https://img.shields.io/badge/Foundry-v13%2B-orange)](https://foundryvtt.com/)
 [![GitHub release](https://img.shields.io/github/v/release/Oxy949/foundry-vtt-segue)](https://github.com/Oxy949/foundry-vtt-segue/releases)
