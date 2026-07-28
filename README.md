@@ -1,7 +1,7 @@
 # 🎬 Segue
 
 [![Foundry VTT](https://img.shields.io/badge/Foundry-v13%2B-orange)](https://foundryvtt.com/)
-[![GitHub release](https://img.shields.io/github/v/release/north-aok/foundry-vtt-segue)](https://github.com/north-aok/foundry-vtt-segue/releases)
+[![GitHub release](https://img.shields.io/github/v/release/Oxy949/foundry-vtt-segue)](https://github.com/Oxy949/foundry-vtt-segue/releases)
 
 <a href='https://ko-fi.com/northaok' target='_blank'><img height='36' style='border:0px;height:36px;' src='https://storage.ko-fi.com/cdn/kofi1.png?v=6' border='0' alt='Buy Me a Coffee at ko-fi.com' /></a>
 
@@ -43,6 +43,12 @@ Scene Configuration
 2. Click on the **"Segue"** tab
 3. Enable the transition for the scene and customize the settings
 4. Activate the scene via the Segue option in the right-click context menu (in either the Scene Directory or Navigation)  
+
+For macro or code-based activation, pass the Scene document through Segue:
+
+```js
+await game.segue.start(scene);
+```
 
 ---
 
@@ -94,7 +100,7 @@ Found in **Game Settings > Configure Settings > Segue**:
 
 Find it within Foundry's Add-on Modules, or to manually install:
 
-**https://github.com/north-aok/foundry-vtt-segue/releases/latest/download/module.json**
+**https://github.com/Oxy949/foundry-vtt-segue/releases/latest/download/module.json**
 
 Copy/paste the above URL into Foundry's Add-on Modules tab > Install Module > Manifest URL and Install:  
 

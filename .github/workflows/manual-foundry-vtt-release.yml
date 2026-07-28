@@ -10,15 +10,15 @@ on:
       version:
         description: 'Version'
         required: true
-        default: '1.2.3'
+        default: '1.3.0'
       manifest_url:
-        description: 'Manifest URL from dist/ for release'
+        description: 'Manifest URL from the GitHub release'
         required: true
-        default: 'https://github.com/north-aok/foundry-vtt-segue/blob/main/dist/module.json'
+        default: 'https://github.com/Oxy949/foundry-vtt-segue/releases/latest/download/module.json'
       notes_url:
         description: 'Release notes URL (update version)'
         required: true
-        default: 'https://github.com/north-aok/foundry-vtt-segue/releases/tag/v1.2.3'
+        default: 'https://github.com/Oxy949/foundry-vtt-segue/releases/tag/v1.3.0'
       dry_run:
         description: 'Dry run?'
         type: boolean
