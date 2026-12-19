@@ -2,6 +2,12 @@ declare global {
     var game: Game;
     var ui: Ui;
     var Hooks: Hooks;
+    var canvas: { scene?: Scene | null };
+    var CONFIG: { fontDefinitions?: Record<string, { family?: string }> };
+
+    interface SceneConfig {
+        document: Scene;
+    }
 
     interface Game {
         i18n: {
@@ -13,6 +19,7 @@ declare global {
             set(module: string, key: string, value: any): Promise<any>;
         };
         user?: User;
+        users?: Collection<User>;
         scenes?: Collection<Scene>;
         modules: Collection<{ version?: string }>;
         segue?: SegueApi;
@@ -28,17 +35,20 @@ declare global {
 
     interface Hooks {
         on(hook: string, fn: Function): void;
-        off(hook: string, fn: Function): void;
-        once(hook: string, fn: Function): void;
+        once(hook: string, fn: Function): number;
+        off(hook: string, fn: Function | number): void;
         call(hook: string, ...args: any[]): boolean;
         callAll(hook: string, ...args: any[]): boolean;
     }
 
     interface User {
         isGM: boolean;
+        active: boolean;
     }
 
     interface Scene extends foundry.abstract.Document {
+        flags: Record<string, unknown>;
+        view(): Promise<Scene>;
         name: string;
         active: boolean;
         getFlag(scope: string, key: string): any;
@@ -64,12 +74,17 @@ declare global {
     }
 
     interface SegueApi {
+        pullUsers(scene: string | Scene, userIds: string[], options?: SegueStartOptions): Promise<boolean>;
         start(scene: string | Scene, options?: SegueStartOptions): Promise<void>;
         execute(scene: string | Scene, options?: SegueStartOptions): Promise<void>;
         getSceneConfiguration(scene: string | Scene): SegueSceneConfig | undefined;
     }
 
     namespace foundry {
+        namespace applications.handlebars {
+            function loadTemplates(paths: string[]): Promise<void>;
+        }
+
         namespace abstract {
             interface Document {
                 getFlag(scope: string, key: string): any;

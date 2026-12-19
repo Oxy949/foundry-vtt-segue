@@ -4,7 +4,7 @@ import { MODULE_ID, MODULE_NAME } from './constants';
 import { injectSceneConfig } from './injectSceneConfig';
 import { getSceneFromLi } from './util/ui';
 
-let segueSocket: any;
+let segueSocket: ReturnType<typeof window.socketlib.registerModule>;
 
 function getScene(scene: string | Scene): Scene | undefined {
     if (typeof scene !== "string") {
@@ -42,6 +42,28 @@ async function startSegue(sceneOrId: string | Scene, options: SegueStartOptions 
     }
 }
 
+/** Return true once a targeted transition has been dispatched. */
+async function pullUsers(
+    sceneOrId: string | Scene,
+    userIds: string[],
+    options: SegueStartOptions = {}
+): Promise<boolean> {
+    if (!game.user?.isGM || !segueSocket) return false;
+
+    const scene = getScene(sceneOrId);
+    if (!scene?.id) return false;
+    if (!options.force && !ConfigurationManager.getSceneConfiguration(scene).enabled) return false;
+
+    const players = [...new Set(userIds)].filter(id => {
+        const user = game.users?.get(id);
+        return user?.active && !user.isGM;
+    });
+    if (!players.length) return false;
+
+    await segueSocket.executeForUsers("viewWithSegue", players, scene.id);
+    return true;
+}
+
 function getSceneConfiguration(sceneOrId: string | Scene) {
     const scene = getScene(sceneOrId);
     return scene ? ConfigurationManager.getSceneConfiguration(scene) : undefined;
@@ -51,6 +73,7 @@ function registerApi(): void {
     game.segue = {
         start: startSegue,
         execute: startSegue,
+        pullUsers,
         getSceneConfiguration
     };
 }
@@ -66,6 +89,17 @@ Hooks.once('init', () => {
     // console.log(`${MODULE_NAME} | initialized socketlib for module: ${MODULE_ID}`);
 
     registerApi();
+
+    segueSocket.register("viewWithSegue", async function (this: SocketContext, sceneId: string) {
+        // Socketlib supplies the sender ID independently of the scene argument.
+        if (game.user?.isGM || !game.users?.get(this.socketdata.userId)?.isGM) return;
+
+        const scene = game.scenes?.get(sceneId);
+        if (!scene || canvas.scene?.id === scene.id) return;
+
+        const config = ConfigurationManager.getSceneConfiguration(scene);
+        await SegueManager.executeFullSegue(scene, config, "view");
+    });
 
     segueSocket.register("startSegue", async (sceneId: string) => {
         // console.log(`${MODULE_NAME} | socketlib received 'startSegue' for scene ID: ${sceneId}`);
@@ -135,17 +169,17 @@ Hooks.once('ready', () => {
     injectSceneConfig();
 });
 
-Hooks.on('getSceneContextOptions', (directory: SceneDirectory, options: ContextMenuEntry[]) => {
+Hooks.on('getSceneContextOptions', (directory: unknown, options: ContextMenuEntry[]) => {
     // console.log(`%c${MODULE_NAME} | getSceneContextOptions hook fired`, "color: green; font-weight: bold;");
     // console.log(`${MODULE_NAME} | hook parameters:`, { directory, options });
 
     options.push({
         name: "Segue",
         icon: '<i class="fas fa-film"></i>',
-        condition: (li: JQuery<HTMLElement> | HTMLElement) => {
-            return game.user?.isGM;
+        condition: () => {
+            return game.user?.isGM ?? false;
         },
-        callback: async (li: JQuery<HTMLElement> | HTMLElement) => {
+        callback: async (li: JQuery | HTMLElement) => {
             const scene = getSceneFromLi(li);
 
             if (!scene) {

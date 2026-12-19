@@ -1,6 +1,12 @@
 # Changelog
 
 All notable changes to this project will be documented in this file.
+
+## [1.4.0] - 2026-12-19
+
+- Added `game.segue.pullUsers` for selected players. Each client switches views under the fade without changing the active scene.
+- Transitions now continue with a fallback font when the configured font fails to load.
+
 ## [1.2.4] - 2025-06-27
 ### Added
 - Confirmed compatibility with 13.346

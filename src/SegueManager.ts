@@ -20,11 +20,12 @@ export class SegueManager {
      * @param options.fontFamily The font family
      * @param options.textFadeInDuration Duration of text fade in (ms)
      * @param options.textFadeOutDuration Duration of text fade out (ms)
+     * @param mode Use "view" for a local pull or "activate" for a world-wide transition.
      * 
      * @see ConfigurationManager
      * @see interfaces
      */
-    static async executeFullSegue(scene: Scene, options: SegueParameters) {
+    static async executeFullSegue(scene: Scene, options: SegueParameters, mode: "activate" | "view" = "activate") {
         console.log(`%c🎬 ${MODULE_NAME} | Initiating Segue to ${scene.name}`, "color: orange; font-weight: bold;");
         // console.log(`${MODULE_NAME} | segue Options:`, options);
 
@@ -101,7 +102,11 @@ export class SegueManager {
         });
 
         // wait for css loading of font family/size
-        await document.fonts.load(`${textSize}px "${fontFamily}"`);
+        try {
+            await document.fonts.load(`${textSize}px "${fontFamily}"`);
+        } catch (error) {
+            console.warn(`${MODULE_NAME} | Could not load ${fontFamily}, using a fallback font.`, error);
+        }
 
         textElement.css({
             position: 'absolute',
@@ -130,38 +135,11 @@ export class SegueManager {
             // console.log(`${MODULE_NAME} | fading out current scene (${fadeOutDuration}ms)...`);
             await overlay.animate({ opacity: 1 }, fadeOutDuration, 'linear').promise();
 
-            if (game.user?.isGM) {
-                // console.log(`${MODULE_NAME} | activating new scene: ${scene.name}...`);
-                await scene.activate();
-            } else {
-                console.log(`${MODULE_NAME} | Player awaiting GM scene activation for: ${scene.name}...`);
-            }
-
-            // load new scene canvas in background
-            const canvasReadyPromise = new Promise<void>(resolve => {
-                const hookId = Hooks.once('canvasReady', (canvas) => {
-                    if (canvas.scene?.id === scene.id) {
-                        console.log(`%c🎬 ${MODULE_NAME} | ${canvas.scene.name} canvas ready in background`, "color: orange; font-weight: bold;");
-                        // deregister hook to hopefully cover edge cases, like the player switching scenes themselves
-                        Hooks.off('canvasReady', hookId);
-                        resolve();
-                    } else {
-                        console.warn(`${MODULE_NAME} | canvasReady fired for incorrect scene (${canvas.scene?.name || 'N/A'})`);
-                        Hooks.off('canvasReady', hookId);
-                        resolve();
-                    }
-                });
-
-                // some tweaking on Math.max needs to happen here to implement a GM only disable segue animation
-                // currently, with a gm disable flag enabled, there is a delay (black screen) for a bit on the connected clients before the new scene fades in
-                setTimeout(() => {
-                    if (canvas.scene?.id !== scene.id) {
-                        console.warn(`${MODULE_NAME} | canvasReady timeout for scene ${scene.name}`);
-                    }
-                    Hooks.off('canvasReady', hookId);
-                    resolve();
-                }, Math.max(5000, fadeOutDuration + textDisplayDuration + fadeInDuration + 2000));
-            });
+            // A targeted pull owns its local canvas draw. Only global segues
+            // wait for the GM to activate the scene for the entire world.
+            const canvasReadyPromise = mode === "view"
+                ? scene.view()
+                : this.activateScene(scene, options);
 
             // immediately start/fade-in text display while new canvas is loading behind overlay
             const textDisplayPromise = (async () => {
@@ -192,5 +170,23 @@ export class SegueManager {
             overlay.remove();
             console.log(`%c🎬 ${MODULE_NAME} | Segue to ${scene.name} complete!`, "color: orange; font-weight: bold;");
         }
+    }
+
+    private static async activateScene(scene: Scene, options: SegueParameters): Promise<void> {
+        const { fadeOutDuration, textDisplayDuration, fadeInDuration } = options;
+        const timeout = Math.max(5000, fadeOutDuration + textDisplayDuration + fadeInDuration + 2000);
+        const ready = new Promise<void>(resolve => {
+            const hookId = Hooks.once("canvasReady", () => {
+                clearTimeout(timer);
+                resolve();
+            });
+            const timer = setTimeout(() => {
+                Hooks.off("canvasReady", hookId);
+                resolve();
+            }, timeout);
+        });
+
+        if (game.user?.isGM) await scene.activate();
+        await ready;
     }
 }

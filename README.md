@@ -84,6 +84,16 @@ console.log(config);
 
 `game.segue.execute(...)` is also available as an alias for `game.segue.start(...)`.
 
+### Pull selected players
+
+Use `pullUsers` to change the view of specific players while leaving the world's active scene and the GM's view unchanged.
+
+```js
+await game.segue.pullUsers("Scene Name", ["playerId1", "playerId2"]);
+```
+
+Each selected client fades to black, calls `scene.view()`, and waits for the scene and optional text to finish before fading back in. The method resolves to `true` when Socketlib dispatches the request. It returns `false` if no request was sent, including when the scene's transition is disabled. Pass `{ force: true }` as a third argument to override that setting.
+
 ---
 
 ## Global Settings
@@ -96,9 +106,7 @@ Found in **Game Settings > Configure Settings > Segue**:
 
 ## Installation
 
-[https://foundryvtt.com/packages/foundry-vtt-segue](https://foundryvtt.com/packages/foundry-vtt-segue)
-
-Find it within Foundry's Add-on Modules, or to manually install:
+To install this API fork, use the following manifest URL in Foundry's **Install Module** dialog.
 
 **https://github.com/Oxy949/foundry-vtt-segue/releases/latest/download/module.json**
 

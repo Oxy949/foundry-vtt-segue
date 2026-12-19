@@ -80,11 +80,11 @@ export class ConfigurationManager {
         // merge defaults with user selected options while ignoring null/undefined/empty-string
         const merged: SegueSceneConfig = { ...DEFAULT_SEGUE_SCENE_CONFIG };
 
-        for (const [key, defaultValue] of Object.entries(DEFAULT_SEGUE_SCENE_CONFIG)) {
+        for (const key of Object.keys(merged) as (keyof SegueSceneConfig)[]) {
             const override = moduleFlags[key];
 
             if (override !== null && override !== undefined && !(typeof override === 'string' && override.trim() === '')) {
-                merged[key as keyof SegueSceneConfig] = override as any;
+                Object.assign(merged, { [key]: override });
             }
         }
 

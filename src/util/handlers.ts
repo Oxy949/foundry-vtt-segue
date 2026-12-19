@@ -55,7 +55,7 @@ export async function prepareContext(
     });
 
     // sort the final merged array of default and custom fonts
-    context.fontFamilies.sort((a, b) => a.label.localeCompare(b.label));
+    context.fontFamilies.sort((a: FontOptions, b: FontOptions) => a.label.localeCompare(b.label));
 
     // console.table(context.fontFamilies);
 
