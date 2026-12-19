@@ -1,6 +1,6 @@
 {
   "name": "segue",
-  "version": "1.4.0",
+  "version": "1.4.1",
   "description": "A Foundry VTT V13 module",
   "main": "src/module.ts",
   "scripts": {

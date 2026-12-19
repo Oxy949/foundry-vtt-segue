@@ -16,7 +16,7 @@ function getScene(scene: string | Scene): Scene | undefined {
 
 async function startSegue(sceneOrId: string | Scene, options: SegueStartOptions = {}): Promise<void> {
     if (!game.user?.isGM) {
-        ui.notifications.error(`${MODULE_NAME} | Only a GM can start a segue.`);
+        ui.notifications.error(game.i18n.localize("SEGUE.Notifications.GMOnly"));
         return;
     }
 
@@ -38,7 +38,7 @@ async function startSegue(sceneOrId: string | Scene, options: SegueStartOptions 
         await segueSocket.executeForEveryone("startSegue", scene.id);
     } else {
         console.error(`${MODULE_NAME} | segueSocket failed to intialize`);
-        ui.notifications.error(`${MODULE_NAME} | segueSocket failed to initialize.`);
+        ui.notifications.error(game.i18n.localize("SEGUE.Notifications.SocketUnavailable"));
     }
 }
 
@@ -114,7 +114,7 @@ Hooks.once('init', () => {
         // notifies the GM only. clients/players will be unaware of anything happening
         if (canvas.scene?.id === scene.id) {
             if (game.user?.isGM) {
-                ui.notifications.info(`${MODULE_NAME} | Target scene "${scene.name}" is already active. Segue NOT proceeding.`);
+                ui.notifications.info(game.i18n.format("SEGUE.Notifications.AlreadyViewing", { scene: scene.name }));
             }
             return;
         }
@@ -174,7 +174,8 @@ Hooks.on('getSceneContextOptions', (directory: unknown, options: ContextMenuEntr
     // console.log(`${MODULE_NAME} | hook parameters:`, { directory, options });
 
     options.push({
-        name: "Segue",
+        name: "SEGUE.ContextMenu",
+        label: "SEGUE.ContextMenu",
         icon: '<i class="fas fa-film"></i>',
         condition: () => {
             return game.user?.isGM ?? false;

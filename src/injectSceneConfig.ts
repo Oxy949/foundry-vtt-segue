@@ -53,7 +53,7 @@ export function injectSceneConfig(): void {
     // tab definition
     config.TABS.sheet.tabs.push({
         id: "segue",
-        label: "Segue",
+        label: "SEGUE.Tab",
         icon: "fa-regular fa-route",
     });
 

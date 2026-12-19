@@ -1,5 +1,7 @@
 {
     "SEGUE": {
+        "ContextMenu": "Segue",
+        "Tab": "Segue",
         "SceneConfig": {
             "EnableSegueScene": "Enable Segue for this scene",
             "HintEnableSegueScene": "Enable Segue transition for this scene ^",
@@ -34,6 +36,9 @@
             }
         },
         "Notifications": {
+            "GMOnly": "Only a GM can start a Segue transition.",
+            "SocketUnavailable": "Segue could not connect to Socketlib.",
+            "AlreadyViewing": "You are already viewing “{scene}”. Segue skipped the transition.",
             "SegueNotEnabled": "Segue is not enabled for this scene. Enable and configure Segue settings via Scene Configuration.",
             "SceneNotFound": "Unable to find scene",
             "SegueFailed": "SEGUE FAILED"

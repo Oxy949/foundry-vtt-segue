@@ -35,8 +35,8 @@ export class ConfigurationManager {
 
         // Segue Under UI for GM only global setting
         game.settings.register(MODULE_ID, "gmSegueUnderUI", {
-            name: game.i18n.localize("SEGUE.GlobalSettings.gmSegueUnderUI.Name"),
-            hint: game.i18n.localize("SEGUE.GlobalSettings.gmSegueUnderUI.Hint"),
+            name: "SEGUE.GlobalSettings.gmSegueUnderUI.Name",
+            hint: "SEGUE.GlobalSettings.gmSegueUnderUI.Hint",
             scope: "world",
             config: true,
             type: Boolean,

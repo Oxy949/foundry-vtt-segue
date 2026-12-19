@@ -12,6 +12,7 @@ declare global {
     interface Game {
         i18n: {
             localize(key: string): string;
+            format(key: string, data: Record<string, string>): string;
         };
         settings: {
             register(module: string, key: string, data: any): void;
@@ -113,6 +114,7 @@ declare global {
 
     interface ContextMenuEntry {
         name: string;
+        label: string;
         icon?: string;
         condition?(li: JQuery): boolean;
         callback?(li: JQuery): void | Promise<void>;

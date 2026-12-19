@@ -2,6 +2,10 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.4.1] - 2026-12-19
+
+- Added Russian translations for the scene menu, settings, transition options and notifications.
+
 ## [1.4.0] - 2026-12-19
 
 - Added `game.segue.pullUsers` for selected players. Each client switches views under the fade without changing the active scene.
